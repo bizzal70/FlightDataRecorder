@@ -294,3 +294,20 @@ do
     ns.db.routes = mine
 end
 
+-- 0.3.1: with InFlight installed, FDR's bar steps aside once.
+do
+    for _, f in ipairs(Frames()) do f.__events = {} end
+    FlightDataRecorderDB = { routes = {}, bar = true, mapPanel = true, welcomed = true }
+    C_AddOns = C_AddOns or {}
+    local realLoaded = C_AddOns.IsAddOnLoaded
+    C_AddOns.IsAddOnLoaded = function(name) return name == "InFlight" end
+    local again = LoadAddon(ADDON_DIR, "FlightDataRecorder")
+    Fire("ADDON_LOADED", "FlightDataRecorder"); Fire("PLAYER_LOGIN")
+    check(again.db.bar == false and PRINTED[#PRINTED]:find("InFlight is installed", 1, true), "with InFlight, FDR's bar is turned off once, saying so")
+    again.db.bar = true
+    for _, f in ipairs(Frames()) do f.__events = {} end
+    local third = LoadAddon(ADDON_DIR, "FlightDataRecorder")
+    Fire("ADDON_LOADED", "FlightDataRecorder"); Fire("PLAYER_LOGIN")
+    check(third.db.bar == true, "turned back on, it stays on")
+    C_AddOns.IsAddOnLoaded = realLoaded
+end

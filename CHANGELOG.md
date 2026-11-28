@@ -1,5 +1,9 @@
 # FDR - Flight Data Recorder
 
+## 0.3.1
+
+- **InFlight:** with InFlight installed (it draws its own flight bar), FDR turns its own bar off once and says so, so two bars don't count down together. FDR still times every flight and shows the times at the flight master; `/fdr bar` turns its bar back on.
+
 ## 0.3.0
 
 - **New: share flight times.** **Export** in the logbook (or `/fdr export`) gives a line of text with every route you've timed, to copy and paste into a friend's FDR, or your own on another computer. **Import** (`/fdr import`) adds the routes you haven't timed yet, so they count down from your first flight instead of starting at REC.

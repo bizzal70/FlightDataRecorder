@@ -254,6 +254,22 @@ events:SetScript("OnEvent", function(_, event, name)
         -- The welcome line is for new players; existing ones know FDR.
         if ns.db.welcomed == nil then ns.db.welcomed = not newInstall end
     elseif event == "PLAYER_LOGIN" then
+        -- InFlight (another flight timer) draws its own bar: once, FDR's
+        -- bar is turned off so two bars don't count down together.
+        if not ns.db.otherTimerChecked then
+            ns.db.otherTimerChecked = true
+            local loaded = false
+            for _, other in ipairs({ "InFlight", "InFlight_Load" }) do
+                if C_AddOns and C_AddOns.IsAddOnLoaded then
+                    local ok, isLoaded = pcall(C_AddOns.IsAddOnLoaded, other)
+                    if ok and isLoaded then loaded = true end
+                end
+            end
+            if loaded and ns.db.bar then
+                ns.db.bar = false
+                ns.Print("InFlight is installed and shows its own flight bar, so FDR's bar is off. FDR still times every flight and shows the times at the flight master. /fdr bar turns its bar back on.")
+            end
+        end
         if not ns.db.welcomed then
             ns.db.welcomed = true
             ns.Print("Times your flight-master flights and counts the next one down to landing. Type /fdr for the logbook and settings.")
