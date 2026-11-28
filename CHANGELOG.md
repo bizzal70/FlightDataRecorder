@@ -1,5 +1,9 @@
 # FDR - Flight Data Recorder
 
+## 0.3.2
+
+- The logbook's footer mentions the D-pad and B only once you use a controller; mouse players see mouse wording.
+
 ## 0.3.1
 
 - **InFlight:** with InFlight installed (it draws its own flight bar), FDR turns its own bar off once and says so, so two bars don't count down together. FDR still times every flight and shows the times at the flight master; `/fdr bar` turns its bar back on.

@@ -286,9 +286,14 @@ local function CreateLogbook()
 
     local hint = window:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     hint:SetPoint("BOTTOMLEFT", PAD, 10)
-    hint:SetText("Scroll with the mouse wheel or the D-pad. B or Escape closes. Drag the bar to move it.")
+    local function HintText()
+        return ns.PadUsed() and "Scroll with the D-pad or the mouse wheel. B or Escape closes. Drag the bar to move it."
+            or "Scroll with the mouse wheel or the arrows. Escape closes. Drag the bar to move it."
+    end
+    hint:SetText(HintText())
+    window.hint = hint
 
-    window:HookScript("OnShow", function() ns.RefreshLogbook() end)
+    window:HookScript("OnShow", function() hint:SetText(HintText()); ns.RefreshLogbook() end)
     -- Fit small screens (such as a handheld): never taller or wider than
     -- the screen allows.
     window:HookScript("OnShow", function(self)

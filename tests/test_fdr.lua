@@ -294,6 +294,24 @@ do
     ns.db.routes = mine
 end
 
+-- Controller hints only once a controller is used (or was last used here).
+do
+    ns.padUsed, ns.db.lastPad = false, nil
+    check(not ns.PadUsed(), "with the mouse, no controller hints")
+    Fire("GAME_PAD_ACTIVE_CHANGED", true)
+    check(ns.PadUsed() and ns.db.lastPad == true, "a controller used: hints show, and it's remembered for next time")
+    Fire("GAME_PAD_ACTIVE_CHANGED", false)
+    check(ns.PadUsed() and ns.db.lastPad == false, "a mouse click afterwards keeps them this session; next session starts on the mouse")
+    ns.padUsed = false
+    check(not ns.PadUsed(), "which a new session does")
+    if not FlightDataRecorderLogbook:IsShown() then ns.ToggleLogbook() end
+    FlightDataRecorderLogbook.__scripts.OnShow(FlightDataRecorderLogbook)
+    check(not FlightDataRecorderLogbook.hint:GetText():find("D-pad", 1, true), "the logbook's footer speaks to mouse players: " .. FlightDataRecorderLogbook.hint:GetText())
+    ns.padUsed = true
+    FlightDataRecorderLogbook.__scripts.OnShow(FlightDataRecorderLogbook)
+    check(FlightDataRecorderLogbook.hint:GetText():find("D-pad", 1, true), "and names the D-pad once a controller is used")
+end
+
 -- 0.3.1: with InFlight installed, FDR's bar steps aside once.
 do
     for _, f in ipairs(Frames()) do f.__events = {} end
