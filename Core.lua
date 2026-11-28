@@ -159,6 +159,8 @@ local function Land()
     route = route or { from = flight.from, to = flight.to }
     route.fromName, route.toName = flight.fromName, flight.toName
     route.times = type(route.times) == "table" and route.times or {}
+    -- A time imported from someone else gives way to your own first flight.
+    if route.imported then route.times, route.imported, before = {}, nil, nil end
     table.insert(route.times, seconds)
     while #route.times > KEEP_TIMES do table.remove(route.times, 1) end
     route.time, route.lastTime = ns.UsualTime(route.times), seconds
@@ -297,6 +299,10 @@ SlashCmdList.FLIGHTDATARECORDER = function(message)
             flight and (tostring(flight.from) .. " to " .. tostring(flight.to)) or "no",
             (C_TaxiMap and C_TaxiMap.GetAllTaxiNodes) and "C_TaxiMap" or (NumTaxiNodes and "TaxiNode" or "none"),
             tostring(UnitOnTaxi and UnitOnTaxi("player") or false)))
+    elseif command == "export" then
+        ns.ShowExport()
+    elseif command == "import" then
+        ns.ShowImport()
     elseif command == "reset" then
         ns.db.barPoint = nil
         ns.PlaceBar()
@@ -316,6 +322,7 @@ SlashCmdList.FLIGHTDATARECORDER = function(message)
         ns.Print("/fdr panel - flight times beside the flight map on or off")
         ns.Print("/fdr quiet - the line in chat on landing on or off")
         ns.Print("/fdr alert - the alert before landing on or off")
+        ns.Print("/fdr export, /fdr import - share flight times with a friend (also buttons in the logbook)")
         ns.Print("/fdr reset - put the flight bar back at the top of the screen")
         ns.Print("/fdr clear - forget every recorded flight (one route: its x in the logbook)")
         ns.Print("/fdr debug - version and key facts, for a bug report at " .. ns.ISSUES)

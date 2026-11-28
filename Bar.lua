@@ -78,7 +78,9 @@ bar:SetScript("OnEnter", function(self)
     GameTooltip:AddLine("Flight Data Recorder", 0.4, 0.76, 1)
     GameTooltip:AddLine(("%s to %s"):format(flight.fromName or "?", flight.toName or "?"), 1, 1, 1, true)
     local route = ns.Route(flight.from, flight.to)
-    if route then
+    if route and route.imported then
+        GameTooltip:AddLine(("%s, from imported times; this flight replaces it with your own."):format(ns.Clock(route.time)), 0.8, 0.8, 0.8, true)
+    elseif route then
         GameTooltip:AddLine(("Usually %s; flown %d %s."):format(ns.Clock(route.time), route.flown or 1,
             (route.flown or 1) == 1 and "time" or "times"), 0.8, 0.8, 0.8)
     else

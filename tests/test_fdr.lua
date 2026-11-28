@@ -245,3 +245,52 @@ printedBefore = #PRINTED
 SlashCmdList.FLIGHTDATARECORDER("debug")
 check(PRINTED[printedBefore + 1]:find("version", 1, true), "/fdr debug starts with the version")
 
+-- 0.3.0: sharing flight times.
+do
+    ns.db.routes = {
+        ["10>2"] = { from = 10, to = 2, fromName = "Sentinel Hill, Westfall", toName = "Stormwind, Elwynn", times = { 134 }, time = 134, flown = 1 },
+        ["2>6"] = { from = 2, to = 6, fromName = "Stormwind, Elwynn", toName = "Ironforge, Dun Morogh", times = { 300 }, time = 300, flown = 2 },
+    }
+    local text, count = ns.ExportRoutes()
+    check(count == 2 and text == "FDR1;10~2~134~Sentinel Hill, Westfall~Stormwind, Elwynn;2~6~300~Stormwind, Elwynn~Ironforge, Dun Morogh;",
+        "Export gives every timed route as one line: " .. text)
+
+    -- A friend who has timed one of them, differently.
+    local mine = ns.db.routes
+    ns.db.routes = { ["10>2"] = { from = 10, to = 2, fromName = "Sentinel Hill, Westfall", toName = "Stormwind, Elwynn", times = { 140 }, time = 140, flown = 4 } }
+    local added, skipped = ns.ImportRoutes("  " .. text .. "\n")
+    check(added == 1 and skipped == 1, "Import adds the routes not timed yet and leaves timed ones alone")
+    check(ns.Route(10, 2).time == 140 and ns.Route(2, 6).time == 300 and ns.Route(2, 6).imported, "theirs keep their own time")
+    check(select(2, ns.ImportRoutes("hello")):find("isn't text from FDR", 1, true), "other text is refused, saying why")
+    local again = ns.ImportRoutes(text)
+    check(again == 1 and ns.Route(2, 6).time == 300, "importing again refreshes shared times only")
+    check(select(2, ns.ExportRoutes()) == 1, "shared times aren't passed on in an export, only your own")
+
+    -- Flying a shared route yourself replaces the shared time.
+    TAXI_NODES = {
+        { nodeID = 2, name = "Stormwind, Elwynn", slotIndex = 1, state = 0 },
+        { nodeID = 6, name = "Ironforge, Dun Morogh", slotIndex = 3, state = 1 },
+    }
+    ON_TAXI = false
+    Tick()
+    TakeTaxiNode(3)
+    ON_TAXI = true
+    Tick()
+    check(not FlightDataRecorderBar.where:GetText():find("REC", 1, true), "a shared route counts down instead of starting at REC")
+    CLOCK = CLOCK + 280
+    ON_TAXI = false
+    Tick()
+    local route = ns.Route(2, 6)
+    check(route.time == 280 and #route.times == 1 and not route.imported and route.flown == 1, "and your own first flight replaces it")
+
+    -- The logbook's buttons and the window.
+    SlashCmdList.FLIGHTDATARECORDER("export")
+    check(FlightDataRecorderShare:IsShown() and FlightDataRecorderShareBox:GetText():find("^FDR1;"), "/fdr export shows the text to copy")
+    SlashCmdList.FLIGHTDATARECORDER("import")
+    FlightDataRecorderShareBox:SetText("FDR1;77~78~95~Here~There;")
+    FlightDataRecorderShare.importButton.__scripts.OnClick(FlightDataRecorderShare.importButton)
+    check(ns.Route(77, 78) and ns.Route(77, 78).time == 95 and PRINTED[#PRINTED]:find("Imported 1 route", 1, true),
+        "/fdr import takes pasted text: " .. PRINTED[#PRINTED])
+    ns.db.routes = mine
+end
+

@@ -8,6 +8,7 @@ FDR times every flight-master flight in World of Warcraft: Forever, from take of
 - **Counts down to landing.** On a route it has timed before, a bar at the top of the screen shows where you are going and how long is left, and 10 seconds before landing a sound and a note at the top of the screen tell you to get ready. On a new route the bar says **REC** and counts up while it records.
 - **Times at the flight master.** Beside the flight map, a panel lists the recorded times from where you are standing, quickest first; hovering a destination adds its time to the tooltip. A route flown so far only the other way shows that time as an estimate, marked **~** (flights take about as long either way), and the bar counts down from it while it records.
 - **The logbook.** Type `/fdr` (or set a key in Options > Keybindings > AddOns) for every recorded route, grouped by where it starts, with its time and how often you have flown it. Press a route's **x** twice to forget it, so the next flight records it afresh. The settings are at the bottom: the flight bar, the times beside the flight map, the line in chat on landing, and the alert. FDR is also in Esc > Options > AddOns.
+- **Share flight times.** **Export** in the logbook gives a line of text with every route you've timed; paste it into a friend's FDR with **Import**, and their untimed routes count down from the first flight instead of starting at REC. Routes they've timed themselves are never changed, and their own first flight replaces a shared time.
 - **Survives a /reload in the air:** the flight in progress is saved and carries on.
 
 ## Commands
@@ -20,6 +21,7 @@ FDR times every flight-master flight in World of Warcraft: Forever, from take of
 | `/fdr quiet` | The line in chat on landing on or off |
 | `/fdr alert` | The alert 10 seconds before landing on or off |
 | `/fdr reset` | Put the flight bar back at the top of the screen (drag it to move it) |
+| `/fdr export`, `/fdr import` | Share flight times (also buttons in the logbook) |
 | `/fdr clear` | Forget every recorded flight (type it twice) |
 | `/fdr debug` | Version and key facts, to paste into a [bug report](https://github.com/bizzal70/FlightDataRecorder/issues) |
 

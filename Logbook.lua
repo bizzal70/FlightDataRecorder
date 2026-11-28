@@ -84,7 +84,7 @@ function ns.RefreshLogbook()
             row.name:SetText("    to " .. (route.toName or "?"))
             row.name:SetTextColor(1, 1, 1)
             row.time:SetText(ns.Clock(route.time))
-            row.flown:SetText(("x%d"):format(route.flown or 1))
+            row.flown:SetText(route.imported and "shared" or ("x%d"):format(route.flown or 1))
             row.flown:SetShown(not armed)
             row.forget.label:SetText(armed and "Forget?" or "x")
             if armed then row.forget.label:SetTextColor(1, 0.35, 0.35) else row.forget.label:SetTextColor(0.6, 0.6, 0.6) end
@@ -203,6 +203,24 @@ local function CreateLogbook()
     closeLabel:SetPoint("CENTER")
     closeLabel:SetText("x")
     close:SetScript("OnClick", function() window:Hide() end)
+
+    -- Sharing flight times (Share.lua).
+    local function HeaderButton(text, onClick)
+        local button = CreateFrame("Button", nil, header)
+        button:SetSize(58, 22)
+        ns.Fill(button, 0.10, 0.08, 0.06, 1)
+        ns.Outline(button, 0.45)
+        local label = button:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        label:SetPoint("CENTER")
+        label:SetText(text)
+        button:SetScript("OnClick", onClick)
+        return button
+    end
+    local import = HeaderButton("Import", function() ns.ShowImport() end)
+    import:SetPoint("RIGHT", close, "LEFT", -6, 0)
+    local export = HeaderButton("Export", function() ns.ShowExport() end)
+    export:SetPoint("RIGHT", import, "LEFT", -4, 0)
+    window.importButton, window.exportButton = import, export
 
     local columns = window:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     columns:SetPoint("TOPLEFT", PAD, -(HEADER + 8))

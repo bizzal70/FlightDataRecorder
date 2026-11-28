@@ -1,5 +1,10 @@
 # FDR - Flight Data Recorder
 
+## 0.3.0
+
+- **New: share flight times.** **Export** in the logbook (or `/fdr export`) gives a line of text with every route you've timed, to copy and paste into a friend's FDR, or your own on another computer. **Import** (`/fdr import`) adds the routes you haven't timed yet, so they count down from your first flight instead of starting at REC.
+- Routes you've timed yourself are never changed by an import, and your own first flight on a shared route replaces the shared time. Shared times show as "shared" in the logbook and aren't passed on in your own exports.
+
 ## 0.2.0
 
 - **One slow flight no longer spoils a route's time.** Each route keeps its last 5 flights, and the countdown uses the middle one, so a flight slowed by lag or a loading screen doesn't replace a good time, and a route the game has changed catches up after a few flights. Landing says the usual time, and says so when a flight was a slow one.
