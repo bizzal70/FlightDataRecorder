@@ -35,6 +35,10 @@ While the logbook is open, the D-pad scrolls it and **B** closes it, like Escape
 - A route is the same flight from the same place, so A to B and B to A are timed separately.
 - **Nothing is sent anywhere.** Times are saved on your own computer with the game's other saved settings.
 
+## Found a bug?
+
+If something goes wrong, FDR notes the Lua error and says so in chat once. Type `/fdr errors` to see what it noted, or `/fdr errors copy` to open it ready to copy (Ctrl+C), then paste it into a comment on the addon's CurseForge page or an [issue on GitHub](https://github.com/bizzal70/FlightDataRecorder/issues). Read it first: it can name items or characters. `/fdr errors clear` empties the log.
+
 ## More from this author
 
 Other small addons for World of Warcraft: Forever, all free:

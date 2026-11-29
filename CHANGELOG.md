@@ -1,5 +1,9 @@
 # FDR - Flight Data Recorder
 
+## 0.4.0
+
+- **Found a bug? Copy it:** when FDR hits a Lua error it now notes it (the last 25, repeats counted rather than repeated) and says so in chat once. `/fdr errors` lists them, `/fdr errors copy` opens them ready to copy into a comment on CurseForge or an issue on GitHub, and `/fdr errors clear` empties the log. The game's own error handling is unchanged.
+
 ## 0.3.2
 
 - The logbook's footer mentions the D-pad and B only once you use a controller; mouse players see mouse wording.
