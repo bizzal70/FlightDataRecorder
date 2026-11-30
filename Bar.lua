@@ -273,9 +273,9 @@ taxiEvents:SetScript("OnEvent", function(_, event)
     if event == "TAXIMAP_OPENED" then
         -- The game fills the map a moment after the event.
         if C_Timer and C_Timer.After then
-            C_Timer.After(0.1, function() pcall(ns.ShowPanel) end)
+            C_Timer.After(0.1, function() ns.Try("ShowPanel", ns.ShowPanel) end)
         else
-            pcall(ns.ShowPanel)
+            ns.Try("ShowPanel", ns.ShowPanel)
         end
     else
         panel:Hide()
@@ -303,4 +303,4 @@ function ns.AddTooltipTime(tooltip)
         end
     end
 end
-GameTooltip:HookScript("OnShow", function(self) pcall(ns.AddTooltipTime, self) end)
+GameTooltip:HookScript("OnShow", function(self) ns.Try("AddTooltipTime", ns.AddTooltipTime, self) end)

@@ -139,7 +139,7 @@ end
 
 -- Picking a destination on the flight map.
 function ns.OnTakeTaxiNode(slot)
-    local ok, here, bySlot = pcall(ns.ReadTaxiMap)
+    local ok, here, bySlot = ns.Try("ReadTaxiMap", ns.ReadTaxiMap)
     if not ok then return end
     local destination = bySlot and bySlot[slot]
     if not (here and destination) then return end
@@ -275,11 +275,11 @@ events:SetScript("OnEvent", function(_, event, name)
             ns.Print("Times your flight-master flights and counts the next one down to landing. Type /fdr for the logbook and settings.")
         end
         if TakeTaxiNode then
-            hooksecurefunc("TakeTaxiNode", function(slot) pcall(ns.OnTakeTaxiNode, slot) end)
+            hooksecurefunc("TakeTaxiNode", function(slot) ns.Try("OnTakeTaxiNode", ns.OnTakeTaxiNode, slot) end)
         end
         Resume()
         if C_Timer and C_Timer.NewTicker then
-            C_Timer.NewTicker(0.5, function() pcall(ns.Tick) end)
+            C_Timer.NewTicker(0.5, function() ns.Try("Tick", ns.Tick) end)
         end
     end
 end)
@@ -382,6 +382,6 @@ do
     padWatch:SetScript("OnEvent", function(_, _, active)
         if active then ns.padUsed = true end
         if ns.db then ns.db.lastPad = active and true or false end
-        if ns.OnPadChanged then pcall(ns.OnPadChanged) end
+        if ns.OnPadChanged then ns.Try("OnPadChanged", ns.OnPadChanged) end
     end)
 end

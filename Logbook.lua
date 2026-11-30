@@ -335,4 +335,4 @@ local function RegisterSettings()
     local category = Settings.RegisterCanvasLayoutCategory(panel, "FDR - Flight Data Recorder")
     Settings.RegisterAddOnCategory(category)
 end
-pcall(RegisterSettings)
+ns.Try("RegisterSettings", RegisterSettings)
