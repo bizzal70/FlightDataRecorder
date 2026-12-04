@@ -1,5 +1,9 @@
 # FDR - Flight Data Recorder
 
+## 0.5.0
+
+- **The controller's D-pad moves through the Share window (the logbook keeps its own D-pad scrolling):** A presses, B closes, and the cursor goes where you look: Up and Down keep to the same column, Left and Right to the same row, and back the way you came returns you.
+
 ## 0.4.1
 
 - **Every failure goes in the error log:** when a part of FDR runs into trouble and carries on (the ones it used to catch quietly), that's now noted in the error log too, with which part it was, as well as Lua errors. `/fdr errors` shows them; with your saved data shared, they can be read from either device.

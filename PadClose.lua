@@ -61,4 +61,11 @@ function ns.CloseWithPadB(window, name, keys)
     padWindows[#padWindows + 1] = window
     window:HookScript("OnShow", function(self) ns.Try("PadApply", PadApply, self) end)
     window:HookScript("OnHide", function(self) ns.Try("PadApply", PadApply, self) end)
+    -- The controller's cursor goes into the window too (DPad.lua), unless
+    -- the D-pad has jobs of its own there.
+    local own = false
+    for key in pairs(type(keys) == "table" and keys or {}) do
+        if tostring(key):find("^PADD") then own = true end
+    end
+    if ns.DPad and not own then ns.DPad.Window(window) end
 end
