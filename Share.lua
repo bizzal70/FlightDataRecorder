@@ -137,6 +137,7 @@ local function CreateDialog()
         dialog:Hide()
     end)
     importButton:SetPoint("RIGHT", close, "LEFT", -8, 0)
+    if ns.DPad then ns.DPad.Go(importButton) end
     dialog.importButton = importButton
 end
 

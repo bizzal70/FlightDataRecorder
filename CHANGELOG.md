@@ -2,6 +2,7 @@
 
 ## 0.5.0
 
+- **Y presses Import these times** in the import window, with a controller; the button shows a Y.
 - **The controller's D-pad moves through the Share window (the logbook keeps its own D-pad scrolling):** A presses, B closes, and the cursor goes where you look: Up and Down keep to the same column, Left and Right to the same row, and back the way you came returns you.
 
 ## 0.4.1
