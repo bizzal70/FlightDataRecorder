@@ -1,5 +1,9 @@
 # FDR - Flight Data Recorder
 
+## 0.5.4
+
+- **The controller cursor does less in the background:** it only looks the window over while a controller is in use, and once a second (not four times) while it stays on one button.
+
 ## 0.5.3
 
 - **Errors from other addons cost less:** when another addon fails over and over, this one no longer reads the whole error trace each time to check whether it was to blame.
