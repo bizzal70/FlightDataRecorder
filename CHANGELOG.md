@@ -1,5 +1,9 @@
 # FDR - Flight Data Recorder
 
+## 0.5.3
+
+- **Errors from other addons cost less:** when another addon fails over and over, this one no longer reads the whole error trace each time to check whether it was to blame.
+
 ## 0.5.2
 
 - **The button on the game's Settings page closes that window cleanly.** It now presses the Settings window's own Close button, as you would, instead of closing it from the addon. Closing it from an addon could leave the controller stuck afterwards.
