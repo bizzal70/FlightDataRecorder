@@ -19,6 +19,7 @@ local BOARD_WAIT = 20       -- seconds to wait for take off after picking a dest
 local MIN_FLIGHT = 5        -- shorter "flights" (a cancelled take off) are not recorded
 local RESUME_LIMIT = 2 * 3600
 local KEEP_TIMES = 5        -- recent flights kept per route; the usual time is their middle one
+ns.KEEP_TIMES = KEEP_TIMES  -- the logbook's footer says how many
 local ALERT_AHEAD = 10      -- seconds before landing for the alert
 local ALERT_SOUND = SOUNDKIT and SOUNDKIT.MAP_PING or 3175
 ns.ISSUES = "github.com/bizzal70/FlightDataRecorder/issues"

@@ -24,19 +24,30 @@ local function CloseSettingsThen(button, after)
 end
 
 -- The logbook: every recorded route, grouped by where it starts, and FDR's
--- settings. Scrolls with the mouse wheel, the arrows, or the controller's
--- D-pad; B closes it. Each route has an x that forgets it (press twice).
+-- settings. Scrolls with the mouse wheel or the arrows. With a controller
+-- the shared cursor (DPad.lua) runs the whole window: the settings, Import
+-- and Export, each route's Forget and the close; the list scrolls as the
+-- cursor nears its top or bottom row. B closes it. Forget asks first
+-- (press twice).
 
 local WIDTH, PAD, HEADER, ROW_HEIGHT, ROWS = 460, 12, 36, 20, 16
-local SETTINGS_HEIGHT = 58
+local SETTINGS_HEIGHT = 70
 local HEIGHT = HEADER + PAD + ROW_HEIGHT * (ROWS + 1) + 44 + SETTINGS_HEIGHT
-local ARM_TIME = 4          -- seconds the x waits for its second press
+local ARM_TIME = 4          -- seconds Forget waits for its second press
+local FORGET_WIDTH = 52
+local MARGIN = 2            -- rows the cursor keeps in sight above and below it
 
-local window, rows, footer, upButton, downButton
+local window, footer, upButton, downButton
+local rows = {}             -- one row per logbook line, made as needed
 local offset = 0
 local entries = {}
 local ticks = {}
 local armedKey, armedAt
+-- For the controller's cursor (DPad.lua): Up and Down go line by line
+-- through list.rows (each route's Forget; headings are passed over), and
+-- list:Reveal scrolls the list as the cursor arrives.
+local list = { rows = {} }
+ns.LogbookList = list
 
 -- The logbook's lines: a heading for each place flights start from, then
 -- its routes, quickest first. Places A to Z.
@@ -67,7 +78,24 @@ local function Scroll(delta)
 end
 ns.ScrollLogbook = Scroll
 
--- The x on a route: the first press asks, the second forgets.
+-- The controller's cursor came to `button` (a route's Forget): scroll so
+-- that MARGIN lines stay in sight above and below it, so Up and Down always
+-- have the next route on screen to go to.
+function list:Reveal(button)
+    local index = button and button.padIndex
+    if not (index and window) then return end
+    local want = offset
+    if index - MARGIN < offset + 1 then want = index - MARGIN - 1 end
+    if index + MARGIN > offset + ROWS then want = index + MARGIN - ROWS end
+    if want == offset then return end
+    Scroll(want - offset)
+    -- Rows that came into sight: let the game's cursor see them now.
+    if SmartNavigation and SmartNavigation.RefreshButtonGroups and not (InCombatLockdown and InCombatLockdown()) then
+        pcall(SmartNavigation.RefreshButtonGroups, SmartNavigation, window)
+    end
+end
+
+-- A route's Forget: the first press asks, the second forgets.
 function ns.PressForget(key)
     if armedKey == key and armedAt and time() - armedAt <= ARM_TIME then
         armedKey, armedAt = nil, nil
@@ -86,42 +114,100 @@ function ns.PressForget(key)
     return false
 end
 
+-- How often a route was flown, in words: "1 flight", "3 flights".
+function ns.FlownText(route)
+    if route.imported then return "shared" end
+    local flown = tonumber(route.flown) or 1
+    return ("%d %s"):format(flown, flown == 1 and "flight" or "flights")
+end
+
+-- One line of the logbook: a heading, or a route with its time, how often
+-- it was flown and its Forget button.
+local function MakeRow(index)
+    local row = CreateFrame("Frame", nil, window)
+    row:SetSize(WIDTH - PAD * 2 - 32, ROW_HEIGHT)
+    row.name = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    row.name:SetPoint("LEFT")
+    row.name:SetPoint("RIGHT", -(FORGET_WIDTH + 124), 0)
+    row.name:SetJustifyH("LEFT")
+    row.name:SetWordWrap(false)
+    row.time = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    row.time:SetPoint("RIGHT", -(FORGET_WIDTH + 78), 0)
+    row.time:SetJustifyH("RIGHT")
+    row.flown = row:CreateFontString(nil, "OVERLAY", "GameFontDisable")
+    row.flown:SetPoint("RIGHT", -(FORGET_WIDTH + 8), 0)
+    row.flown:SetJustifyH("RIGHT")
+    local forget = CreateFrame("Button", nil, row)
+    forget:SetSize(FORGET_WIDTH, ROW_HEIGHT - 2)
+    forget:SetPoint("RIGHT", 0, 0)
+    local forgetHover = forget:CreateTexture(nil, "HIGHLIGHT")
+    forgetHover:SetAllPoints()
+    forgetHover:SetColorTexture(0.9, 0.2, 0.2, 0.3)
+    forget.label = forget:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    forget.label:SetPoint("CENTER")
+    forget.label:SetText("Forget")
+    forget:SetScript("OnClick", function() if row.key then ns.PressForget(row.key) end end)
+    forget:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine("Forget this route", 1, 1, 1)
+        GameTooltip:AddLine("Press twice. The next flight there records it afresh.", 0.8, 0.8, 0.8, true)
+        GameTooltip:Show()
+    end)
+    forget:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    forget.padList, forget.padIndex, forget.row = list, index, row
+    row.forget = forget
+    rows[index] = row
+    return row
+end
+
 function ns.RefreshLogbook()
     if not (window and window:IsShown()) then return end
     entries = ns.LogbookEntries()
     offset = math.max(0, math.min(offset, #entries - ROWS))
     if armedKey and not ns.db.routes[armedKey] then armedKey = nil end
-    for index = 1, ROWS do
-        local row, entry = rows[index], entries[index + offset]
-        row.key = entry and entry.key
+    for index = 1, math.max(#entries, #rows) do
+        local entry = entries[index]
+        local row = rows[index] or (entry and MakeRow(index))
+        local slot = index - offset
+        if entry then
+            row.key = entry.key
+            row:ClearAllPoints()
+            row:SetPoint("TOPLEFT", PAD, -(HEADER + 8 + ROW_HEIGHT * slot))
+            row:SetShown(slot >= 1 and slot <= ROWS)
+        else
+            row.key = nil
+            row:Hide()
+        end
         if entry and entry.heading then
             row.name:SetText(entry.heading)
             row.name:SetTextColor(0.4, 0.76, 1)
             row.time:SetText("")
             row.flown:SetText("")
             row.forget:Hide()
-            row:Show()
+            -- The cursor passes over headings.
+            row.padSkip = true
+            list.rows[index] = row
         elseif entry then
             local route = entry.route
             local armed = armedKey == entry.key
             row.name:SetText("    to " .. (route.toName or "?"))
             row.name:SetTextColor(1, 1, 1)
             row.time:SetText(ns.Clock(route.time))
-            row.flown:SetText(route.imported and "shared" or ("x%d"):format(route.flown or 1))
-            row.flown:SetShown(not armed)
-            row.forget.label:SetText(armed and "Forget?" or "x")
-            if armed then row.forget.label:SetTextColor(1, 0.35, 0.35) else row.forget.label:SetTextColor(0.6, 0.6, 0.6) end
-            row.forget:SetWidth(armed and 60 or 20)
+            row.flown:SetText(ns.FlownText(route))
+            row.forget.label:SetText(armed and "Forget?" or "Forget")
+            if armed then row.forget.label:SetTextColor(1, 0.35, 0.35) else row.forget.label:SetTextColor(0.75, 0.75, 0.75) end
             row.forget:Show()
-            row:Show()
+            row.padSkip = nil
+            list.rows[index] = row.forget
         else
-            row:Hide()
+            list.rows[index] = nil
         end
     end
     local routes = 0
     for _ in pairs(ns.db.routes) do routes = routes + 1 end
     footer:SetText(routes == 0 and "No flights recorded yet. Take a flight and FDR times it from take off to landing."
-        or ("%d %s recorded. Times are the usual of your last few flights."):format(routes, routes == 1 and "route" or "routes"))
+        or ("%d %s recorded. Each time is the middle of your last %d flights."):format(routes,
+            routes == 1 and "route" or "routes", ns.KEEP_TIMES or 5))
     upButton:SetShown(offset > 0)
     downButton:SetShown(offset + ROWS < #entries)
     for _, tick in ipairs(ticks) do tick.Refresh() end
@@ -195,10 +281,9 @@ local function CreateLogbook()
     ns.Fill(window, 0.05, 0.05, 0.06, 0.96)
     ns.Outline(window, 0.55)
     tinsert(UISpecialFrames, "FlightDataRecorderLogbook")
-    ns.CloseWithPadB(window, "FlightDataRecorderLogbook", {
-        PADDUP = function() Scroll(-1) end,
-        PADDDOWN = function() Scroll(1) end,
-    })
+    -- B closes it; the D-pad is left to the shared cursor (PadClose.lua
+    -- hands the window to DPad.lua), which scrolls the list as it moves.
+    ns.CloseWithPadB(window, "FlightDataRecorderLogbook")
 
     local header = CreateFrame("Frame", nil, window)
     header:SetPoint("TOPLEFT", 1, -1)
@@ -245,54 +330,30 @@ local function CreateLogbook()
     export:SetPoint("RIGHT", import, "LEFT", -4, 0)
     window.importButton, window.exportButton = import, export
 
+    -- Column headings, lined up with the rows' right-hand columns (a row
+    -- ends PAD + 32 from the window's right edge).
     local columns = window:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     columns:SetPoint("TOPLEFT", PAD, -(HEADER + 8))
     columns:SetText("Route")
-    local columnsRight = window:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-    columnsRight:SetPoint("TOPRIGHT", -(PAD + 32 + 24), -(HEADER + 8))
-    columnsRight:SetText("Time      Flown")
+    local timeHeading = window:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    timeHeading:SetPoint("TOPRIGHT", -(PAD + 32 + FORGET_WIDTH + 78), -(HEADER + 8))
+    timeHeading:SetText("Time")
+    local flownHeading = window:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    flownHeading:SetPoint("TOPRIGHT", -(PAD + 32 + FORGET_WIDTH + 8), -(HEADER + 8))
+    flownHeading:SetText("Flown")
 
-    rows = {}
-    for index = 1, ROWS do
-        local row = CreateFrame("Frame", nil, window)
-        row:SetSize(WIDTH - PAD * 2 - 32, ROW_HEIGHT)
-        row:SetPoint("TOPLEFT", PAD, -(HEADER + 8 + ROW_HEIGHT * index))
-        row.name = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-        row.name:SetPoint("LEFT")
-        row.name:SetPoint("RIGHT", -134, 0)
-        row.name:SetJustifyH("LEFT")
-        row.name:SetWordWrap(false)
-        row.time = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-        row.time:SetPoint("RIGHT", -74, 0)
-        row.time:SetJustifyH("RIGHT")
-        row.flown = row:CreateFontString(nil, "OVERLAY", "GameFontDisable")
-        row.flown:SetPoint("RIGHT", -28, 0)
-        row.flown:SetJustifyH("RIGHT")
-        local forget = CreateFrame("Button", nil, row)
-        forget:SetSize(20, ROW_HEIGHT - 2)
-        forget:SetPoint("RIGHT", 0, 0)
-        local forgetHover = forget:CreateTexture(nil, "HIGHLIGHT")
-        forgetHover:SetAllPoints()
-        forgetHover:SetColorTexture(0.9, 0.2, 0.2, 0.3)
-        forget.label = forget:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        forget.label:SetPoint("CENTER")
-        forget.label:SetText("x")
-        forget:SetScript("OnClick", function() if row.key then ns.PressForget(row.key) end end)
-        forget:SetScript("OnEnter", function(self)
-            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-            GameTooltip:AddLine("Forget this route", 1, 1, 1)
-            GameTooltip:AddLine("Press twice. The next flight there records it afresh.", 0.8, 0.8, 0.8, true)
-            GameTooltip:Show()
-        end)
-        forget:SetScript("OnLeave", function() GameTooltip:Hide() end)
-        row.forget = forget
-        rows[index] = row
-    end
+    -- The rows themselves are made as the list needs them (MakeRow).
 
     upButton = ArrowButton("^", function() Scroll(-ROWS) end)
     upButton:SetPoint("TOPRIGHT", -PAD, -(HEADER + 8 + ROW_HEIGHT))
     downButton = ArrowButton("v", function() Scroll(ROWS) end)
     downButton:SetPoint("TOPRIGHT", -PAD, -(HEADER + 8 + ROW_HEIGHT * ROWS))
+    -- The controller's cursor scrolls the list by moving through it, so it
+    -- doesn't stop on the arrows (they are for the mouse).
+    for _, arrow in ipairs({ upButton, downButton }) do
+        arrow.padSkip = true
+        if SmartNavigation_MarkFrameIgnored then pcall(SmartNavigation_MarkFrameIgnored, arrow) end
+    end
 
     footer = window:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     footer:SetPoint("BOTTOMLEFT", PAD, 26 + SETTINGS_HEIGHT)
@@ -302,19 +363,23 @@ local function CreateLogbook()
 
     -- Settings, two by two.
     local half = (WIDTH - PAD * 2) / 2
-    Tick(PAD, 30 + 26, "Flight bar", "bar", function() ns.UpdateBar() end)
-    Tick(PAD + half, 30 + 26, "Times beside the flight map", "mapPanel")
-    Tick(PAD, 30, "A line in chat on landing", "chat")
-    Tick(PAD + half, 30, "Alert 10 seconds before landing", "alert")
+    Tick(PAD, 42 + 26, "Flight bar", "bar", function() ns.UpdateBar() end)
+    Tick(PAD + half, 42 + 26, "Times beside the flight map", "mapPanel")
+    Tick(PAD, 42, "A line in chat on landing", "chat")
+    Tick(PAD + half, 42, "Alert 10 seconds before landing", "alert")
 
+    -- Two short lines: how to get around, and how to move the flight bar.
     local hint = window:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-    hint:SetPoint("BOTTOMLEFT", PAD, 10)
+    hint:SetPoint("BOTTOMLEFT", PAD, 22)
+    local barHint = window:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    barHint:SetPoint("BOTTOMLEFT", PAD, 9)
+    barHint:SetText("Drag the flight bar (shown while flying) to move it.")
     local function HintText()
-        return ns.PadUsed() and "Scroll with the D-pad or the mouse wheel. B or Escape closes. Drag the bar to move it."
-            or "Scroll with the mouse wheel or the arrows. Escape closes. Drag the bar to move it."
+        return ns.PadUsed() and "D-pad moves, A presses, B closes. The list scrolls as you move."
+            or "Scroll with the mouse wheel or the arrows. Escape closes."
     end
     hint:SetText(HintText())
-    window.hint = hint
+    window.hint, window.barHint = hint, barHint
 
     window:HookScript("OnShow", function() hint:SetText(HintText()); ns.RefreshLogbook() end)
     -- Fit small screens (such as a handheld): never taller or wider than
@@ -333,6 +398,7 @@ function ns.ToggleLogbook()
 end
 
 function ns.LogbookTicks() return ticks end
+function ns.LogbookOffset() return offset end
 
 -- Listed in the game's own Options > AddOns, with a button that opens the
 -- logbook, where the settings are: that's where many players look first.

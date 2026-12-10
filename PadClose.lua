@@ -3,7 +3,8 @@ local _, ns = ...
 -- The controller's B button (PAD2) closes this addon's windows, as Escape
 -- and their X do: while a window is shown, B is bound to closing it, and it
 -- gets its usual job back once the window hides. A window can borrow other
--- buttons the same way (the logbook scrolls with the D-pad). When a fight
+-- buttons the same way (none does now: since 0.6.0 the logbook leaves the
+-- D-pad to the shared cursor, which scrolls it). When a fight
 -- starts every borrowed button is handed back at once, and borrowed again
 -- once the fight is over.
 

@@ -142,7 +142,11 @@ FlightDataRecorderLogbook.__scripts.OnShow(FlightDataRecorderLogbook)
 local entries = ns.LogbookEntries()
 check(FlightDataRecorderLogbook:IsShown() and entries[1].heading == "Sentinel Hill, Westfall" and entries[2].route.to == 2,
     "/fdr opens the logbook, routes under where they start")
-check(BINDINGS.PAD2 and BINDINGS.PADDUP and BINDINGS.PADDDOWN, "while it is open the controller's B closes it and the D-pad scrolls")
+check(BINDINGS.PAD2 and not BINDINGS.PADDUP and not BINDINGS.PADDDOWN,
+    "while it is open the controller's B closes it, and the D-pad is left to the cursor")
+check(type(FlightDataRecorderLogbook.SmartNavigationCloseHandler) == "function"
+    and type(FlightDataRecorderLogbook.SmartNavigationOnSelect) == "function",
+    "the shared controller cursor runs the logbook (DPad.Window)")
 IN_COMBAT = false
 Fire("PLAYER_REGEN_DISABLED")
 check(next(BINDINGS) == nil, "a fight hands the controller's buttons back at once")
@@ -310,6 +314,79 @@ do
     ns.padUsed = true
     FlightDataRecorderLogbook.__scripts.OnShow(FlightDataRecorderLogbook)
     check(FlightDataRecorderLogbook.hint:GetText():find("D-pad", 1, true), "and names the D-pad once a controller is used")
+    check(FlightDataRecorderLogbook.barHint:GetText() == "Drag the flight bar (shown while flying) to move it.",
+        "the hint says which bar can be dragged, and when it shows")
+end
+
+-- 0.6.0: the logbook with a controller, and its wording.
+do
+    local saved = ns.db.routes
+    ns.db.routes = {}
+    -- 30 routes from one place: a heading, then 30 lines, more than the 16 on screen.
+    for i = 1, 30 do
+        ns.db.routes["10>" .. (100 + i)] = { from = 10, to = 100 + i, fromName = "Sentinel Hill, Westfall",
+            toName = ("Place %02d"):format(i), times = { 60 + i }, time = 60 + i, flown = i == 1 and 1 or 3 }
+    end
+    if not FlightDataRecorderLogbook:IsShown() then ns.ToggleLogbook() end
+    FlightDataRecorderLogbook.__scripts.OnShow(FlightDataRecorderLogbook)
+    ns.ScrollLogbook(-100)
+    local list = ns.LogbookList
+    local first = list.rows[2]
+    check(list.rows[1].padSkip and first and first.padList == list and first.padIndex == 2 and list.rows[31].padIndex == 31
+        and list.rows[32] == nil, "each route's Forget is in the cursor's list, in order; the heading is passed over")
+    check(first.label:GetText() == "Forget", "the forget button says Forget")
+    check(first.row.flown:GetText() == "1 flight" and list.rows[3].row.flown:GetText() == "3 flights",
+        "how often a route was flown is in words: 1 flight, 3 flights")
+    check(ns.FlownText({ imported = true }) == "shared", "a shared time still says shared")
+    ns.PressForget(first.row.key)
+    check(first.label:GetText() == "Forget?", "pressed once, it asks: Forget?")
+    ns.PressForget("10>999")   -- disarm
+    check(first.row:IsShown() and not list.rows[17].row:IsShown(), "16 lines show at a time")
+
+    -- The cursor on the bottom line of the screen: the list scrolls on so
+    -- two more lines show below it.
+    list:Reveal(list.rows[16])
+    check(ns.LogbookOffset() == 2 and list.rows[18].row:IsShown() and not first.row:IsShown(),
+        "the cursor at the bottom row scrolls the list on")
+    list:Reveal(list.rows[10])
+    check(ns.LogbookOffset() == 2, "in the middle it stays put")
+    list:Reveal(list.rows[3])
+    check(ns.LogbookOffset() == 0 and list.rows[1]:IsShown(), "and near the top it scrolls back")
+    list:Reveal(list.rows[31])
+    check(ns.LogbookOffset() == 15 and list.rows[31].row:IsShown(), "the end of the list never scrolls past the last line")
+    local footerText
+    for _, f in ipairs(Frames()) do
+        local t = rawget(f, "__text")
+        if type(t) == "string" and t:find("routes recorded", 1, true) then footerText = t end
+    end
+    check(footerText == "30 routes recorded. Each time is the middle of your last 5 flights.", "the footer says how a time is worked out: " .. tostring(footerText))
+    ns.db.routes = saved
+end
+
+-- 0.6.0: more routes than the flight-map panel holds say how many more.
+do
+    local saved = ns.db.routes
+    ns.db.routes = {}
+    for i = 1, 21 do
+        ns.db.routes["10>" .. (200 + i)] = { from = 10, to = 200 + i, fromName = "Sentinel Hill, Westfall",
+            toName = "Spot " .. i, times = { 60 + i }, time = 60 + i, flown = 1 }
+    end
+    local savedNodes = TAXI_NODES
+    TAXI_NODES = { { nodeID = 10, name = "Sentinel Hill, Westfall", slotIndex = 1, state = 0 } }
+    ns.db.mapPanel = true
+    Fire("TAXIMAP_OPENED")
+    RunAfters()
+    local lines = FlightDataRecorderPanel.lines
+    check(lines[18].name:GetText() == "Spot 18" and lines[19].name:IsShown() and lines[19].name:GetText() == "+3 more in the logbook (/fdr)",
+        "the flight-map panel ends with +3 more in the logbook (/fdr)")
+    Fire("TAXIMAP_CLOSED")
+    ns.db.routes = { ["10>2"] = saved["10>2"] or { from = 10, to = 2, fromName = "Sentinel Hill", toName = "Stormwind", time = 60, times = { 60 } } }
+    Fire("TAXIMAP_OPENED")
+    RunAfters()
+    check(not lines[19].name:IsShown(), "with few routes there's no +more line")
+    Fire("TAXIMAP_CLOSED")
+    ns.db.routes = saved
+    TAXI_NODES = savedNodes
 end
 
 -- 0.3.1: with InFlight installed, FDR's bar steps aside once.

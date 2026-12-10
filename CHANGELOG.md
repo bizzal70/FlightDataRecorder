@@ -1,5 +1,12 @@
 # FDR - Flight Data Recorder
 
+## 0.6.0
+
+- **The whole logbook works with a controller.** The D-pad moves through it like the rest of the suite: the settings, Import and Export, each route's Forget and the close. The list scrolls by itself as you move near its top or bottom line. A presses, B closes.
+- **Clearer rows:** how often you flew a route reads "3 flights" (it was "x3", right beside the x that forgets a route), and that button now says **Forget** (press twice, as before).
+- **Plainer notes:** the footer says how a time is worked out ("Each time is the middle of your last 5 flights."), and the hint says which bar you can drag: the flight bar, shown while flying.
+- **Beside the flight map,** a place with more than 18 routes ends the list with "+N more in the logbook (/fdr)" instead of cutting it off.
+
 ## 0.5.5
 
 - **Its page in the game's Options > AddOns is back:** the game refused to place the page's button (an error at every login), so the page wasn't listed. Fixed.

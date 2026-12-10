@@ -229,13 +229,22 @@ function ns.ShowPanel()
     if not lines then return end
     panel.title:SetText("Flight times from " .. ns.ShortName(here.name))
     local shown = math.min(#lines, MAX_PANEL_LINES)
-    for index = 1, MAX_PANEL_LINES do
+    -- More routes than fit: say how many more, and where they all are.
+    local more = #lines - shown
+    for index = 1, MAX_PANEL_LINES + 1 do
         local line = panel.lines[index]
         if index <= shown then
             line = PanelLine(index)
             line.name:SetText(lines[index].name)
+            line.name:SetTextColor(1, 1, 1)
             line.time:SetText(lines[index].clock)
             if lines[index].estimated then line.time:SetTextColor(0.7, 0.7, 0.7) else line.time:SetTextColor(1, 1, 1) end
+            line.name:Show(); line.time:Show()
+        elseif index == shown + 1 and more > 0 then
+            line = PanelLine(index)
+            line.name:SetText(("+%d more in the logbook (/fdr)"):format(more))
+            line.name:SetTextColor(0.7, 0.7, 0.7)
+            line.time:SetText("")
             line.name:Show(); line.time:Show()
         elseif line then
             line.name:Hide(); line.time:Hide()
@@ -251,7 +260,7 @@ function ns.ShowPanel()
     local estimates = false
     for index = 1, shown do if lines[index] and lines[index].estimated then estimates = true end end
     panel.note:SetShown(estimates)
-    panel:SetHeight(20 + (shown + 1) * 16 + (estimates and 16 or 0))
+    panel:SetHeight(20 + (shown + 1 + (more > 0 and 1 or 0)) * 16 + (estimates and 16 or 0))
     panel:ClearAllPoints()
     local window = TaxiWindow()
     if window then
