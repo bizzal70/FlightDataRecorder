@@ -28,7 +28,7 @@ local pending          -- destination picked, not in the air yet
 ns.flight = nil        -- the flight in the air: from, to, fromName, toName, started
 
 function ns.Print(message)
-    print("|cff66c2ffFDR|r: " .. message)
+    print("|cffd9a066FDR|r: " .. tostring(message))
 end
 
 -- 1:05, 12:40, 1:02:03.

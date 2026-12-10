@@ -1,5 +1,14 @@
 # FDR - Flight Data Recorder
 
+## 0.6.2
+
+- Chat lines now start with the suite's gold-brown name colour, the same as the rest of Bizzal's Forever addons. (it was blue).
+- With a controller, B closes the loot window again while one of FlightDataRecorder's windows is open (it used to close FlightDataRecorder's window and leave the loot up).
+- Under the hood: a chat line given a number or nothing no longer causes a Lua error.
+- Under the hood: the shared controller files (PadClose.lua, DPad.lua) are now the same in every addon of the suite.
+- Under the hood: README's "More from this author" list refreshed (handhelds like the Legion Go, current descriptions).
+- Under the hood: when something inside the addon goes wrong, the error log keeps every answer the code was giving back (a function returning a gap, like 1, nil, 3, lost the 3).
+
 ## 0.6.1
 
 - **Smoother on the flight map:** every tooltip shown while the flight map was open (moving across it shows dozens) made FDR read the whole map and all your routes again. It now reads them once per visit to the flight master, and again only when a route changes.
