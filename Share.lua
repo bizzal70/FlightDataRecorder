@@ -63,7 +63,7 @@ function ns.ImportRoutes(text)
             end
         end
     end
-    if ns.RefreshLogbook then ns.RefreshLogbook() end
+    ns.RoutesChanged()
     return added, skipped
 end
 

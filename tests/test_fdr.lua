@@ -89,6 +89,26 @@ GameTooltipTextLeft1.__text = "Stormwind, Elwynn"
 local lines = {}
 GameTooltip.AddLine = function(_, text) lines[#lines + 1] = text end
 check(ns.AddTooltipTime(GameTooltip) and lines[1] == "Flight time: 2:14", "hovering the destination shows its flight time")
+-- 0.6.1: the map and the routes are read once per visit, not per tooltip.
+do
+    local reads, realNodes = 0, C_TaxiMap.GetAllTaxiNodes
+    C_TaxiMap.GetAllTaxiNodes = function(...) reads = reads + 1; return realNodes(...) end
+    lines = {}
+    for _ = 1, 5 do ns.AddTooltipTime(GameTooltip) end
+    check(reads == 0 and #lines == 5 and lines[5] == "Flight time: 2:14", "five more tooltips don't read the flight map again: " .. reads)
+    ns.db.routes["10>2"].time = 120
+    ns.RoutesChanged()
+    lines = {}
+    ns.AddTooltipTime(GameTooltip)
+    check(reads == 1 and lines[1] == "Flight time: 2:00", "a route changing reads them again: " .. tostring(lines[1]))
+    ns.db.routes["10>2"].time = 134
+    ns.RoutesChanged()
+    Fire("TAXIMAP_CLOSED"); Fire("TAXIMAP_OPENED"); RunAfters()
+    reads = 0
+    ns.AddTooltipTime(GameTooltip); ns.AddTooltipTime(GameTooltip)
+    check(reads == 1, "and a new visit to the flight master reads the map once: " .. reads)
+    C_TaxiMap.GetAllTaxiNodes = realNodes
+end
 GameTooltip.AddLine = nil
 TakeTaxiNode(1)
 Fire("TAXIMAP_CLOSED")

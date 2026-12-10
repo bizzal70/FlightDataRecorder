@@ -279,6 +279,8 @@ local taxiEvents = CreateFrame("Frame")
 pcall(taxiEvents.RegisterEvent, taxiEvents, "TAXIMAP_OPENED")
 pcall(taxiEvents.RegisterEvent, taxiEvents, "TAXIMAP_CLOSED")
 taxiEvents:SetScript("OnEvent", function(_, event)
+    -- A new visit (or none): the kept times are for the last one.
+    if ns.ForgetTaxiTimes then ns.ForgetTaxiTimes() end
     if event == "TAXIMAP_OPENED" then
         -- The game fills the map a moment after the event.
         if C_Timer and C_Timer.After then
@@ -291,6 +293,22 @@ taxiEvents:SetScript("OnEvent", function(_, event)
     end
 end)
 
+-- The flight times from where the player stands, kept for the tooltips:
+-- every tooltip shown while the flight map is open (sweeping across the
+-- map shows dozens) used to read the whole map and every route again.
+-- Read once per visit to the flight master; gone when the map opens or
+-- closes, or a route changes (ns.RoutesChanged). Not kept while the map
+-- isn't filled in yet (no "here"), so the next tooltip tries again.
+local taxiTimes      -- { here = node, list = ns.TimesFrom(here.id) }
+function ns.ForgetTaxiTimes() taxiTimes = nil end
+function ns.TaxiTimes()
+    if taxiTimes then return taxiTimes.here, taxiTimes.list end
+    local here = ns.ReadTaxiMap()
+    if not here then return nil end
+    taxiTimes = { here = here, list = ns.TimesFrom(here.id) }
+    return taxiTimes.here, taxiTimes.list
+end
+
 -- Hovering a destination on the flight map: its recorded time in the
 -- tooltip. The tooltip's first line is the destination's name.
 local adding = false
@@ -299,9 +317,9 @@ function ns.AddTooltipTime(tooltip)
     local first = _G[(tooltip:GetName() or "GameTooltip") .. "TextLeft1"]
     local text = first and first:GetText()
     if type(text) ~= "string" or (issecretvalue and issecretvalue(text)) then return end
-    local here = ns.ReadTaxiMap()
+    local here, times = ns.TaxiTimes()
     if not here then return end
-    for _, entry in ipairs(ns.TimesFrom(here.id)) do
+    for _, entry in ipairs(times) do
         if entry.name == text or ns.ShortName(entry.name) == text then
             adding = true
             tooltip:AddLine(entry.estimated and ("Flight time: about %s (timed the other way)"):format(ns.Clock(entry.time))

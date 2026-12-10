@@ -1,5 +1,9 @@
 # FDR - Flight Data Recorder
 
+## 0.6.1
+
+- **Smoother on the flight map:** every tooltip shown while the flight map was open (moving across it shows dozens) made FDR read the whole map and all your routes again. It now reads them once per visit to the flight master, and again only when a route changes.
+
 ## 0.6.0
 
 - **The whole logbook works with a controller.** The D-pad moves through it like the rest of the suite: the settings, Import and Export, each route's Forget and the close. The list scrolls by itself as you move near its top or bottom line. A presses, B closes.

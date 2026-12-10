@@ -95,6 +95,14 @@ function ns.ReadTaxiMap()
     return here, bySlot
 end
 
+-- The routes changed (a landing, a forget, a clear, an import): whatever
+-- keeps a copy of the times (the flight map's tooltip times) reads them
+-- again, and the logbook redraws.
+function ns.RoutesChanged()
+    if ns.ForgetTaxiTimes then ns.ForgetTaxiTimes() end
+    if ns.RefreshLogbook then ns.RefreshLogbook() end
+end
+
 -- Every recorded route from a node, quickest first.
 function ns.RoutesFrom(fromID)
     local list = {}
@@ -179,7 +187,7 @@ local function Land()
         ns.Print(("Flight recorded: %s to %s, %s. Next time FDR counts it down."):format(
             ns.ShortName(flight.fromName), ns.ShortName(flight.toName), ns.Clock(seconds)))
     end
-    if ns.RefreshLogbook then ns.RefreshLogbook() end
+    ns.RoutesChanged()
 end
 
 -- Shortly before landing on a route with a recorded time (not an estimate
@@ -328,7 +336,7 @@ SlashCmdList.FLIGHTDATARECORDER = function(message)
         if ns.clearArmed and time() - ns.clearArmed < 10 then
             ns.db.routes, ns.clearArmed = {}, nil
             ns.Print("Every recorded flight is forgotten.")
-            if ns.RefreshLogbook then ns.RefreshLogbook() end
+            ns.RoutesChanged()
         else
             ns.clearArmed = time()
             ns.Print("Type /fdr clear again within 10 seconds to forget every recorded flight.")
@@ -353,7 +361,7 @@ function ns.ForgetRoute(key)
     ns.db.routes[key] = nil
     ns.Print(("Forgot %s to %s; the next flight there records it again."):format(
         ns.ShortName(route.fromName), ns.ShortName(route.toName)))
-    if ns.RefreshLogbook then ns.RefreshLogbook() end
+    ns.RoutesChanged()
     return true
 end
 
