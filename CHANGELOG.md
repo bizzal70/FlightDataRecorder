@@ -1,5 +1,9 @@
 # FDR - Flight Data Recorder
 
+## 0.6.3
+
+- **B, A, X and Y no longer stop working after you close a window by touching the screen.** Back on the controller, the closed window still held them.
+
 ## 0.6.2
 
 - Chat lines now start with the suite's gold-brown name colour, the same as the rest of Bizzal's Forever addons. (it was blue).
