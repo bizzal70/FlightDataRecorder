@@ -375,6 +375,8 @@ local function CreateLogbook()
     barHint:SetPoint("BOTTOMLEFT", PAD, 9)
     barHint:SetText("Drag the flight bar (shown while flying) to move it.")
     local function HintText()
+        -- With the game's controller menus on, the bar under the window says the rest.
+        if ns.PadHints.PadUI() then return "The list scrolls as you move." end
         return ns.PadUsed() and "D-pad moves, A presses, B closes. The list scrolls as you move."
             or "Scroll with the mouse wheel or the arrows. Escape closes."
     end

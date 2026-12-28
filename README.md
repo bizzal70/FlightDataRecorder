@@ -27,6 +27,8 @@ FDR times every flight-master flight in World of Warcraft: Forever, from take of
 
 ## Controller
 
+With the game's controller menus on, a line under the window says what each button does right now, with pictures that match your controller (Xbox, PlayStation or Nintendo).
+
 While the logbook is open, the D-pad moves through it (the settings, Import and Export, each route's Forget), the list scrolls as you move, **A** presses and **B** closes it, like Escape. As soon as a fight starts, or once it is closed, those buttons go back to whatever you have them set to. The logbook shrinks itself to fit small screens such as the Legion Go, ROG Ally and Steam Deck, and remembers where you drag it.
 
 ## Good to know
