@@ -148,7 +148,7 @@ local function MakeRow(index)
     forget.label:SetText("Forget")
     forget:SetScript("OnClick", function() if row.key then ns.PressForget(row.key) end end)
     forget:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        if not ns.PadHints.Own(self, "ANCHOR_RIGHT") then return end
         GameTooltip:AddLine("Forget this route", 1, 1, 1)
         GameTooltip:AddLine("Press twice. The next flight there records it afresh.", 0.8, 0.8, 0.8, true)
         GameTooltip:Show()

@@ -31,6 +31,8 @@ With the game's controller menus on, a line under the window says what each butt
 
 While the logbook is open, the D-pad moves through it (the settings, Import and Export, each route's Forget), the list scrolls as you move, **A** presses and **B** closes it, like Escape. As soon as a fight starts, or once it is closed, those buttons go back to whatever you have them set to. The logbook shrinks itself to fit small screens such as the Legion Go, ROG Ally and Steam Deck, and remembers where you drag it.
 
+With a controller, tooltips keep off the window: beside it where there is room. Where there isn't, the button hints say **X Details**; X shows the tooltip under or over the row you're on, and X again puts it away.
+
 ## Good to know
 
 - A time is recorded only for a flight that took off and landed while FDR was running; one picked but never boarded, or cancelled straight away, is ignored.
