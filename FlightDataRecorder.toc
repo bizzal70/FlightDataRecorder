@@ -2,6 +2,7 @@
 ## Title: FDR - Flight Data Recorder
 ## Notes: Times every flight-master flight, remembers each route, and counts your next flight down to landing. Type /fdr.
 ## Author: bizzal70
+## Category: Bizzal's Forever Toolkit
 ## Version: 0.9.1
 ## SavedVariables: FlightDataRecorderDB
 ## X-Curse-Project-ID: 1827045
