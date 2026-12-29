@@ -252,6 +252,7 @@ events:SetScript("OnEvent", function(_, event, name)
         local newInstall = FlightDataRecorderDB == nil
         FlightDataRecorderDB = FlightDataRecorderDB or {}
         ns.db = FlightDataRecorderDB
+        if newInstall then ns.db.howToDue = true end    -- "How to use", once (HowTo.lua)
         ns.db.routes = ns.db.routes or {}
         for key, value in pairs(DEFAULTS) do
             if ns.db[key] == nil then ns.db[key] = value end
@@ -299,6 +300,8 @@ SlashCmdList.FLIGHTDATARECORDER = function(message)
     local command = (message or ""):lower():match("^%s*(%S*)")
     if command == "" or command == "log" or command == "logbook" then
         ns.ToggleLogbook()
+    elseif command == "how" or command == "howto" then
+        ns.ShowHowTo(FlightDataRecorderLogbook and FlightDataRecorderLogbook:IsShown() and FlightDataRecorderLogbook or nil)
     elseif command == "bar" then
         ns.db.bar = not ns.db.bar
         ns.Print("Flight bar " .. (ns.db.bar and "on." or "off."))

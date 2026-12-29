@@ -13,6 +13,8 @@ FDR times every flight-master flight in World of Warcraft: Forever, from take of
 
 ## Commands
 
+New here? **How to use**, at the top of the logbook (or `/fdr how`), is one short page with the few things to know. It shows by itself the first time a new player opens the logbook.
+
 | Command | What it does |
 | --- | --- |
 | `/fdr` | The logbook (also from the addon list on the minimap) |

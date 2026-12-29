@@ -1,5 +1,11 @@
 # FDR - Flight Data Recorder
 
+## 0.9.0
+
+- **New: How to use.** One short page with pictures: what FDR times, the countdown to landing, the times at the flight master, and sharing them. New players see it once, the first time they open the logbook. Everyone can open it with **How to use** at the top of the logbook, or `/fdr how`.
+- The logbook is solid now, so nothing shows through from behind.
+- New file: needs a full restart of the game (not just /reload).
+
 ## 0.8.1
 
 - **Your controller's own button names everywhere.** The hint in the logbook still used Xbox names. A PlayStation controller now shows Cross, Circle, Square and Triangle there, and a Nintendo one its own letters.

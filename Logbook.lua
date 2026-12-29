@@ -278,7 +278,7 @@ local function CreateLogbook()
     window:EnableMouseWheel(true)
     window:SetScript("OnMouseWheel", function(_, delta) Scroll(delta > 0 and -3 or 3) end)
     window:Hide()
-    ns.Fill(window, 0.05, 0.05, 0.06, 0.96)
+    ns.Fill(window, 0.05, 0.05, 0.06, 1)
     ns.Outline(window, 0.55)
     tinsert(UISpecialFrames, "FlightDataRecorderLogbook")
     -- B closes it; the D-pad is left to the shared cursor (PadClose.lua
@@ -299,7 +299,7 @@ local function CreateLogbook()
     ns.Fill(header, 0.16, 0.12, 0.08, 1)
     local title = header:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     title:SetPoint("LEFT", PAD, 0)
-    title:SetText("FDR  -  Flight Data Recorder")
+    title:SetText("FDR logbook")
     title:SetTextColor(1, 0.9, 0.75)
     local close = CreateFrame("Button", nil, header)
     close:SetSize(HEADER - 6, HEADER - 6)
@@ -329,6 +329,9 @@ local function CreateLogbook()
     local export = HeaderButton("Export", function() ns.ShowExport() end)
     export:SetPoint("RIGHT", import, "LEFT", -4, 0)
     window.importButton, window.exportButton = import, export
+    window.how = ns.HowToButton(header, "How to use", 82, 22)
+    window.how:SetPoint("RIGHT", export, "LEFT", -4, 0)
+    window.how:SetScript("OnClick", function() ns.ShowHowTo(window) end)
 
     -- Column headings, lined up with the rows' right-hand columns (a row
     -- ends PAD + 32 from the window's right edge).
@@ -396,8 +399,34 @@ end
 
 function ns.ToggleLogbook()
     if not window then CreateLogbook() end
-    if window:IsShown() then window:Hide() else window:Show() end
+    if window:IsShown() then window:Hide() elseif not ns.HowToFirst(window) then window:Show() end
 end
+
+-- The steps "How to use" shows (HowTo.lua): they follow the settings.
+ns.HOWTO = {
+    title = "How to use FDR",
+    back = "To open FDR's logbook: the game's Options > AddOns > FDR - Flight Data Recorder, or type /fdr. How to use is at the top.",
+    toggle = "ToggleLogbook",
+    shown = function() return window ~= nil and window:IsShown() end,
+    steps = function()
+        local steps = {}
+        local function Step(icon, head, text)
+            steps[#steps + 1] = { icon = "Interface\\Icons\\" .. icon, head = head, text = text }
+        end
+        Step("Ability_Mount_Gryphon_01", "Fly as you always do",
+            "FDR times each flight from take off to landing. Nothing to press.")
+        Step("INV_Misc_PocketWatch_01", "Fly there again", ns.db.bar
+            and "A bar counts down to landing." .. (ns.db.alert and " A sound tells you when it's 10 seconds away." or "")
+            or "The flight bar is switched off now. Tick Flight bar at the bottom of the logbook to see the time left.")
+        if ns.db.mapPanel then
+            Step("INV_Misc_Map_01", "At the flight master",
+                "The times you know from there are listed beside the flight map, quickest first.")
+        end
+        Step("INV_Misc_Note_01", "Share with a friend",
+            "Export gives a line of text with all your times. Your friend puts it in with Import.")
+        return steps
+    end,
+}
 
 function ns.LogbookTicks() return ticks end
 function ns.LogbookOffset() return offset end

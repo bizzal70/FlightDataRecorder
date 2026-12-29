@@ -6,8 +6,11 @@ TAKEN = {}
 TakeTaxiNode = function(slot) TAKEN[#TAKEN + 1] = slot end
 Enum.FlightPathState = { Current = 0, Reachable = 1, Unreachable = 2 }
 BINDINGS = {}
-SetOverrideBinding = function(owner, _, key, action) BINDINGS[key] = action end
-ClearOverrideBindings = function() BINDINGS = {} end
+local BOUND_BY = {}      -- each window's own, as in the game
+SetOverrideBinding = function(owner, _, key, action) BINDINGS[key], BOUND_BY[key] = action, owner end
+ClearOverrideBindings = function(owner)
+    for key, by in pairs(BOUND_BY) do if by == owner then BINDINGS[key], BOUND_BY[key] = nil, nil end end
+end
 
 local ns = LoadAddon(ADDON_DIR, "FlightDataRecorder")
 local function check(cond, what) if not cond then error("CHECK FAILED: " .. what, 2) end; io.write("pass  ", what, "\n") end
@@ -155,6 +158,29 @@ CLOCK = CLOCK + 2
 ON_TAXI = false
 Tick()
 check(ns.Route(10, 6) == nil, "a take off canceled straight away is not recorded")
+
+-- "How to use": first, once, for a new player (HowTo.lua).
+do
+    ns.db.howToDue = true
+    SlashCmdList.FLIGHTDATARECORDER("")
+    local page = ns.howToPage
+    check(page and page:IsShown() and not FlightDataRecorderLogbook and not ns.db.howToDue
+        or page:IsShown() and not FlightDataRecorderLogbook:IsShown(), "how to use: first, before the logbook")
+    check(#ns.HOWTO.steps() == 4 and ns.HOWTO.steps()[2].text:find("counts down", 1, true), "how to use: four steps")
+    ns.db.bar, ns.db.mapPanel = false, false
+    check(#ns.HOWTO.steps() == 3 and ns.HOWTO.steps()[2].text:find("switched off", 1, true), "how to use: follows the settings")
+    ns.db.bar, ns.db.mapPanel = true, true
+    local function Close() page.__scripts.OnHide(page) end      -- the game says so when a window closes
+    page.done.__scripts.OnClick(page.done)
+    Close()
+    check(not page:IsShown() and FlightDataRecorderLogbook:IsShown(), "how to use: Got it opens the logbook")
+    FlightDataRecorderLogbook.how.__scripts.OnClick(FlightDataRecorderLogbook.how)
+    check(page:IsShown() and not FlightDataRecorderLogbook:IsShown(), "how to use: its button brings it back")
+    page:Hide()
+    Close()
+    check(FlightDataRecorderLogbook:IsShown(), "how to use: closed with B, the logbook comes back")
+    ns.ToggleLogbook()
+end
 
 -- The logbook.
 SlashCmdList.FLIGHTDATARECORDER("")
