@@ -1,5 +1,10 @@
 # FDR - Flight Data Recorder
 
+## 0.8.1
+
+- **Your controller's own button names everywhere.** The hint in the logbook still used Xbox names. A PlayStation controller now shows Cross, Circle, Square and Triangle there, and a Nintendo one its own letters.
+- Also with the game's controller menus turned off: the names then follow the controller you hold.
+
 ## 0.8.0
 
 - **With a controller, tooltips no longer cover the window.** With room beside the window, the tooltip sits there. With no room, as on a handheld, the list stays clear and the line of button hints says **X Details**: X shows the tooltip under or over the row you're on, and keeps showing it as you move. X again puts it away. X keeps its usual job when there is nothing to show.
@@ -16,7 +21,7 @@
 
 ## 0.6.2
 
-- Chat lines now start with the suite's gold-brown name colour, the same as the rest of Bizzal's Forever addons. (it was blue).
+- Chat lines now start with the suite's gold-brown name color, the same as the rest of Bizzal's Forever addons. (it was blue).
 - With a controller, B closes the loot window again while one of FlightDataRecorder's windows is open (it used to close FlightDataRecorder's window and leave the loot up).
 - Under the hood: a chat line given a number or nothing no longer causes a Lua error.
 - Under the hood: the shared controller files (PadClose.lua, DPad.lua) are now the same in every addon of the suite.
@@ -52,7 +57,7 @@
 
 ## 0.5.1
 
-- **The controller's Y:** a greyed-out button no longer takes the Y (pressing it did nothing, and the game took the press for its own), and the game's yellow pointer is put away if it stays on screen after a window closes (it held the stick and D-pad until the screen was tapped).
+- **The controller's Y:** a grayed-out button no longer takes the Y (pressing it did nothing, and the game took the press for its own), and the game's yellow pointer is put away if it stays on screen after a window closes (it held the stick and D-pad until the screen was tapped).
 
 ## 0.5.0
 

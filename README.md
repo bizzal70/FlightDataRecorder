@@ -27,7 +27,7 @@ FDR times every flight-master flight in World of Warcraft: Forever, from take of
 
 ## Controller
 
-With the game's controller menus on, a line under the window says what each button does right now, with pictures that match your controller (Xbox, PlayStation or Nintendo).
+With the game's controller menus on, a line under the window says what each button does right now, with pictures that match your controller (Xbox, PlayStation or Nintendo). This page uses the Xbox names: on a PlayStation controller A is Cross, B is Circle, X is Square and Y is Triangle, and on a Nintendo one A and B, and X and Y, are the other way around.
 
 While the logbook is open, the D-pad moves through it (the settings, Import and Export, each route's Forget), the list scrolls as you move, **A** presses and **B** closes it, like Escape. As soon as a fight starts, or once it is closed, those buttons go back to whatever you have them set to. The logbook shrinks itself to fit small screens such as the Legion Go, ROG Ally and Steam Deck, and remembers where you drag it.
 
@@ -35,7 +35,7 @@ With a controller, tooltips keep off the window: beside it where there is room. 
 
 ## Good to know
 
-- A time is recorded only for a flight that took off and landed while FDR was running; one picked but never boarded, or cancelled straight away, is ignored.
+- A time is recorded only for a flight that took off and landed while FDR was running; one picked but never boarded, or canceled straight away, is ignored.
 - A route is the same flight from the same place, so A to B and B to A are timed separately.
 - **Nothing is sent anywhere.** Times are saved on your own computer with the game's other saved settings.
 
@@ -87,6 +87,6 @@ To also upload to CurseForge and Wago, two things are needed once:
 
 Before each release: raise `## Version:` in `FlightDataRecorder.toc` and add the version to `CHANGELOG.md`.
 
-## Licence
+## License
 
 MIT. See `LICENSE`.

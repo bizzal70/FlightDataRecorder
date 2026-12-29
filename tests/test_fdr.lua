@@ -154,7 +154,7 @@ Tick()
 CLOCK = CLOCK + 2
 ON_TAXI = false
 Tick()
-check(ns.Route(10, 6) == nil, "a take off cancelled straight away is not recorded")
+check(ns.Route(10, 6) == nil, "a take off canceled straight away is not recorded")
 
 -- The logbook.
 SlashCmdList.FLIGHTDATARECORDER("")
