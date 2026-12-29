@@ -139,17 +139,25 @@ local function CreateDialog()
     importButton:SetPoint("RIGHT", close, "LEFT", -8, 0)
     if ns.DPad then ns.DPad.Go(importButton) end
     dialog.importButton = importButton
+    -- Export, with a controller: chooses the text when you ask for it.
+    dialog.selectAll = Button("Select all", 100, function() box:SetFocus(); box:HighlightText() end)
+    dialog.selectAll:SetPoint("RIGHT", close, "LEFT", -8, 0)
 end
 
 function ns.ShowExport()
     if not dialog then CreateDialog() end
     local text, count = ns.ExportRoutes()
+    local pad = ns.PadHints.PadUI()
     dialog.title:SetText("Export flight times")
     note:SetText(count == 0 and "No routes timed yet: fly a few first."
-        or ("%d %s. Press Ctrl+C to copy, then paste into a friend's FDR Import."):format(count, count == 1 and "route" or "routes"))
+        or ("%d %s. "):format(count, count == 1 and "route" or "routes")
+            .. (pad and "Copying takes a keyboard, which a controller doesn't have: press Select all, then Ctrl+C on the keyboard."
+            or "Press Ctrl+C to copy, then paste into a friend's FDR Import."))
     box:SetText(text)
     importButton:Hide()
+    dialog.selectAll:SetShown(pad and count > 0 or false)
     dialog:Show()
+    if pad then return end      -- choosing the text brings up the on-screen keyboard
     box:SetFocus()
     box:HighlightText()
 end
@@ -157,9 +165,11 @@ end
 function ns.ShowImport()
     if not dialog then CreateDialog() end
     dialog.title:SetText("Import flight times")
-    note:SetText("Paste text from FDR's Export (Ctrl+V), then press Import. Routes you've timed yourself are kept as they are.")
+    note:SetText((ns.PadHints.PadUI() and "Pasting takes a keyboard, which a controller doesn't have: paste the text from FDR's Export with Ctrl+V, then press Import."
+        or "Paste text from FDR's Export (Ctrl+V), then press Import.") .. " Routes you've timed yourself are kept as they are.")
     box:SetText("")
     importButton:Show()
+    dialog.selectAll:Hide()
     dialog:Show()
     box:SetFocus()
 end

@@ -376,7 +376,11 @@ local function CreateLogbook()
     hint:SetPoint("BOTTOMLEFT", PAD, 22)
     local barHint = window:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     barHint:SetPoint("BOTTOMLEFT", PAD, 9)
-    barHint:SetText("Drag the flight bar (shown while flying) to move it.")
+    local function BarHintText()
+        return ns.PadHints.PadUI() and "Moving the flight bar takes a mouse: drag it while you fly."
+            or "Drag the flight bar (shown while flying) to move it."
+    end
+    barHint:SetText(BarHintText())
     local function HintText()
         -- With the game's controller menus on, the bar under the window says the rest.
         if ns.PadHints.PadUI() then return "The list scrolls as you move." end
@@ -386,7 +390,7 @@ local function CreateLogbook()
     hint:SetText(HintText())
     window.hint, window.barHint = hint, barHint
 
-    window:HookScript("OnShow", function() hint:SetText(HintText()); ns.RefreshLogbook() end)
+    window:HookScript("OnShow", function() hint:SetText(HintText()); barHint:SetText(BarHintText()); ns.RefreshLogbook() end)
     -- Fit small screens (such as a handheld): never taller or wider than
     -- the screen allows.
     window:HookScript("OnShow", function(self)

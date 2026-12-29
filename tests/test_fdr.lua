@@ -460,3 +460,29 @@ do
     ok = pcall(ns.Print, 5)
     check(ok and PRINTED[#PRINTED] == "|cffd9a066FDR|r: 5", "ns.Print(5) prints the number")
 end
+
+-- What a controller can't do is said, with what to do instead.
+do
+    local was = ns.PadHints.PadUI
+    local function Pad(on) ns.PadHints.PadUI = function() return on end end
+    Pad(true); ns.ShowExport()
+    local share = FlightDataRecorderShare
+    check(share.selectAll:IsShown() and not share.importButton:IsShown(), "controller: Export has Select all")
+    ns.ShowImport()
+    check(not share.selectAll:IsShown() and share.importButton:IsShown(), "and Import has its own button there")
+    FlightDataRecorderLogbook.__scripts.OnShow(FlightDataRecorderLogbook)
+    check(FlightDataRecorderLogbook.barHint:GetText():find("takes a mouse", 1, true), "controller: moving the bar takes a mouse, it says")
+    Pad(false); ns.ShowExport()
+    check(not share.selectAll:IsShown(), "mouse: Export as before")
+    share:Hide()
+    Pad(true); ns.ShowErrorCopy()
+    local copy, focus = _G.FlightDataRecorderErrorCopy, 0
+    copy.box.SetFocus = function() focus = focus + 1 end
+    ns.ShowErrorCopy()
+    check(copy.how:GetText():find("takes a keyboard", 1, true) and copy.how:GetText():find("screenshot", 1, true) and focus == 0,
+        "controller: the bug report page says copying takes a keyboard, and doesn't open one over itself")
+    Pad(false); ns.ShowErrorCopy()
+    check(copy.how:GetText():find("Press Ctrl+C", 1, true) and focus == 1, "mouse: the bug report page as before")
+    copy:Hide()
+    ns.PadHints.PadUI = was
+end

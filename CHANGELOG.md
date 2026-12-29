@@ -1,5 +1,10 @@
 # FDR - Flight Data Recorder
 
+## 0.9.1
+
+- **With a controller, it says what needs a keyboard or a mouse, and why:** copying and pasting flight times, and moving the flight bar. The on-screen keyboard no longer opens over Export by itself; **Select all** is there for when you have a keyboard.
+- The page with errors for a bug report says the same, and that a screenshot of it helps just as much.
+
 ## 0.9.0
 
 - **New: How to use.** One short page with pictures: what FDR times, the countdown to landing, the times at the flight master, and sharing them. New players see it once, the first time they open the logbook. Everyone can open it with **How to use** at the top of the logbook, or `/fdr how`.
