@@ -1,5 +1,9 @@
 # FDR - Flight Data Recorder
 
+## 0.9.2
+
+- **Easier to find in the game's addon list:** it now sits under one heading with the other addons, Bizzal's Forever Toolkit.
+
 ## 0.9.1
 
 - **With a controller, it says what needs a keyboard or a mouse, and why:** copying and pasting flight times, and moving the flight bar. The on-screen keyboard no longer opens over Export by itself; **Select all** is there for when you have a keyboard.
