@@ -3,7 +3,7 @@
 ## Notes: Times every flight-master flight, remembers each route, and counts your next flight down to landing. Type /fdr.
 ## Author: bizzal70
 ## Category: Bizzal's Forever Toolkit
-## Version: 0.9.2
+## Version: 0.9.3
 ## SavedVariables: FlightDataRecorderDB
 ## X-Curse-Project-ID: 1827045
 ## IconTexture: Interface\Icons\Ability_Mount_Gryphon_01

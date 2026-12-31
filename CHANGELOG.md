@@ -1,5 +1,9 @@
 # FDR - Flight Data Recorder
 
+## 0.9.3
+
+- **Controller: scrolling the logbook with the mouse wheel takes the cursor along,** to the nearest route you can see.
+
 ## 0.9.2
 
 - **Easier to find in the game's addon list:** it now sits under one heading with the other addons, Bizzal's Forever Toolkit.
